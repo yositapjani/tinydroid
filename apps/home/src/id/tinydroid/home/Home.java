@@ -18,7 +18,8 @@ import static tinydroid.Sys.tr;
 
 /** The home screen: a clock, what the whole system costs, and the apps. */
 public class Home extends Activity {
-    static final int BATAS = 50;
+    static final int BATAS = batas();
+    static int batas() { try { int n = Integer.parseInt(android.os.SystemProperties.get("tinydroid.budget", "1536")); return n > 0 ? n : 1536; } catch (Exception e) { return 1536; } }
     final Handler h = new Handler(Looper.getMainLooper());
     final List<Apps.App> apps = new ArrayList<>();
     final Map<String, Bitmap> icons = new HashMap<>();

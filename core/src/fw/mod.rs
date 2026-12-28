@@ -47,7 +47,7 @@ pub struct Fw {
 }
 impl Default for Fw {
     fn default() -> Fw {
-        Fw { crew: Default::default(), tv_offs: None, lanes: vec![], copies: vec![], apks: vec![], words: None, made: vec![], inside: vec![], photos: vec![], loopers: vec![], receivers: vec![], frames: 0, pictures: 0, auto_seen: Default::default(), callers: vec![], synth: Default::default(), own: (0, 0), trim: false, log_min: 0, ram_mb: 512, game: false, look: None, ledger: Default::default(), held: Default::default(), big: 0, audio: Default::default(), java: Default::default(), main_looper: 0, rt_at: 0, anims: Default::default(), bmp565: true, spaces: vec![], lean: 0,
+        Fw { crew: Default::default(), tv_offs: None, lanes: vec![], copies: vec![], apks: vec![], words: None, made: vec![], inside: vec![], photos: vec![], loopers: vec![], receivers: vec![], frames: 0, pictures: 0, auto_seen: Default::default(), callers: vec![], synth: Default::default(), own: (0, 0), trim: false, log_min: 0, ram_mb: 4096, game: false, look: None, ledger: Default::default(), held: Default::default(), big: 0, audio: Default::default(), java: Default::default(), main_looper: 0, rt_at: 0, anims: Default::default(), bmp565: true, spaces: vec![], lean: 0,
             face: None, locked: vec![], fonts: vec![], font_id: 0, axes: Default::default(), shaper: Shaper::default(), cuts: [None; 7], clusters: None, screen: Default::default(), surfs: vec![], gone: vec![], surf_id: 0, stack: vec![], draw_ops: 0, chans: vec![], keys: vec![], seq: 0, cache_dir: String::new(), ui: Default::default(), pulse: Default::default(), web: Default::default(), cmds: vec![], pkg: String::new(), robot: false, app_loader: 0, asked: vec![], bound: 0, zone: Default::default(), inflated: Default::default() }
     }
 }

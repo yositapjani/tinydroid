@@ -189,7 +189,7 @@ const HELP: &str = "  --serve PORT     show the screen at http://localhost:PORT
   --share DIR      a folder of this computer that apps see as /sdcard/Computer
   --sim CC         a SIM card from this country, e.g. id or my, to try apps with (default: no card)
   --adb [PORT]     let adb of this computer connect to port 5555 or another one; --no-adb: do not
-  --budget MB      give file pages back and pack unused memory above this (default 50)
+  --budget MB      give file pages back and pack unused memory above this (default 1536)
   --no-pack        never pack memory
   --no-jit         never translate native code of apps, only interpret it (as TINYDROID_JIT=0 does)
   --safe-writes    caches of apps on the disk instead of in memory, and data goes to the disk when an app asks for it

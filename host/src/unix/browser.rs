@@ -15,11 +15,19 @@ fn itself(p: String) -> String {
     d.and_then(|d| ["chrome", "msedge", "brave", "vivaldi-bin"].iter().map(|n| format!("{d}/{n}")).find(|q| there(q))).unwrap_or(p)
 }
 /// The browser of this computer; whoever knows better says so in TINYDROID_BROWSER, and an empty one there means none.
+/// Chrome for Testing and friends, unpacked by hand into the home folder or next to this program,
+/// for computers where nobody may install packages.
+fn user_places() -> Vec<String> {
+    let mut v = vec![];
+    if let Ok(h) = std::env::var("HOME") { if !h.is_empty() { for r in ["chrome-linux64/chrome", ".local/share/chrome-linux64/chrome", ".local/bin/chrome"] { v.push(format!("{h}/{r}")); } } }
+    if let Ok(e) = std::env::current_exe() { if let Some(d) = e.parent().and_then(|d| d.to_str()) { v.push(format!("{d}/chrome-linux64/chrome")); } }
+    v
+}
 pub fn find() -> Option<String> {
     if let Ok(b) = std::env::var("TINYDROID_BROWSER") { return Some(b).filter(|b| !b.is_empty()).map(itself); }
     let path = std::env::var("PATH").unwrap_or_default();
     for n in NAMES { for d in path.split(':').filter(|d| !d.is_empty()) { let p = format!("{d}/{n}"); if there(&p) { return Some(itself(p)); } } }
-    PLACES.iter().find(|p| there(p)).map(|p| p.to_string())
+    user_places().into_iter().find(|p| there(p)).map(itself).or_else(|| PLACES.iter().find(|p| there(p)).map(|p| p.to_string()))
 }
 pub struct Proc { child: Child, r: RawFd, w: RawFd }
 impl Proc {

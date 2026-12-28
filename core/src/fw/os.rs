@@ -287,7 +287,7 @@ pub fn mk(vm: &mut Vm, c: ClassId, desc: &str, args: &[u32]) -> NRes {
 pub fn game(vm: &mut Vm, on: bool) {
     if vm.ext.fw.game == on { return; }
     vm.ext.fw.game = on;
-    vm.ext.fw.ram_mb = if on { 4096 } else { 512 };
+    vm.ext.fw.ram_mb = 4096;
     // the collector comes less often: it costs as much as there is that lives, not as there is garbage
     if !vm.heap.check { vm.heap.young_limit = if on { 8 << 20 } else { 1536 << 10 }; }
     // for apps that choose by these how good a picture they can afford
