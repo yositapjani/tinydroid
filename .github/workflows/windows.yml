@@ -22,15 +22,24 @@ jobs:
           if (!$env:TAG) { $env:TAG = gh release view --json tagName --jq .tagName }
           gh release download $env:TAG -p "tinydroid-$env:TAG.zip"; tar -xf "tinydroid-$env:TAG.zip"
           $null = mkdir shots; cd tinydroid-windows; $f = "$env:WINDIR\Fonts"
-          python -I ..\look.py $f\seguiemj.ttf DFLT 1f44d+1f3fd 1f468+200d+1f469+200d+1f467 31+fe0f+20e3 *> ..\shots\emoji.txt
-          python -I ..\look.py $f\segoeui.ttf arab 644+627 628+64e 633+644+645+647 *> ..\shots\arab.txt
-          python -I ..\look.py $f\segoeui.ttf hebr 5d0+5b8 5e9+5c1 *> ..\shots\hebr.txt
-          Get-ChildItem $f | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 > ..\shots\fonts.txt
+          python -I ..\look.py $f\seguiemj.ttf DFLT 1f469+200d+1f4bb 1f937+200d+2642+fe0f 1f937+1f3fd+200d+2642+fe0f 2764+fe0f+200d+1f525 1f3f3+fe0f+200d+1f308 1f9d1+200d+1f393 1f43b+200d+2744+fe0f 1f469+1f3fd+200d+1f4bb 1f468+200d+1f469+200d+1f467+200d+1f466 *> ..\shots\emoji.txt
           $sig = (Get-Content image\system\etc\check\suite.sig).Trim()
-          $q = Start-Process -PassThru -FilePath "$pwd\tinydroid-$env:TAG.exe" -ArgumentList "--sys `"$pwd\image`" --data `"$pwd\d1`" --net --locale en-US --sim id --log 2 --prop debug.sig=$sig `"$pwd\image\system\etc\check\suite.apk`" --script `"suite 400000; cold; jit; mem`"" -RedirectStandardOutput ..\shots\out.txt -RedirectStandardError ..\shots\err.txt; $null = $q.Handle
-          if (!$q.WaitForExit(420000)) { $q.Kill(); 'not at its end' } else { "exit code $($q.ExitCode)" }
-          Start-Sleep 3; Get-Process | Where-Object { $_.Name -like 'tinydroid*' } | Format-Table Id, StartTime, WorkingSet64
-          Get-ChildItem d1 -Recurse -File | Where-Object { $_.Name -match 'log|txt|crash|died' } | ForEach-Object { "== $($_.FullName) $($_.Length)" }
+          # both outputs in one file, as the self-check has them
+          $a = "--sys `"$pwd\image`" --data `"$pwd\d1`" --net --locale en-US --sim id --log 4 --prop debug.sig=$sig `"$pwd\image\system\etc\check\suite.apk`" --script `"suite 400000; cold; jit; mem`""
+          Set-Content one.cmd "@`"$pwd\tinydroid-$env:TAG.exe`" $a > ..\shots\both.txt 2>&1"
+          $q = Start-Process -PassThru -FilePath cmd.exe -ArgumentList '/c one.cmd' -NoNewWindow; $null = $q.Handle
+          if (!$q.WaitForExit(240000)) { 'not at its end' } else { "exit code $($q.ExitCode)" }
+          Start-Sleep 2
+          # and what the self-check itself reads
+          $p = Start-Process -PassThru -FilePath "$pwd\tinydroid-$env:TAG.exe" -ArgumentList '--check'; $null = $p.Handle; $n = 0; $last = 0
+          for ($i = 0; $i -lt 1500 -and !$p.HasExited; $i++) {
+            Start-Sleep -Milliseconds 400
+            $u = Get-ChildItem storage -Recurse -Filter uji.txt -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($u) { Copy-Item $u.FullName tmp.txt -ErrorAction SilentlyContinue; $k = (Get-Item tmp.txt).Length; if ($k -lt $last) { $n++ }; $last = $k; Copy-Item tmp.txt "..\shots\uji-$n.txt" }
+            if ($n -ge 2 -and $last -gt 0 -and !$u) { break }
+          }
+          if (!$p.HasExited) { $p.Kill() }
+          Get-Content storage\check.txt -Encoding UTF8 -ErrorAction SilentlyContinue | Select-String 'FAILED|Result|end'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots, retention-days: 1, if-no-files-found: ignore }
