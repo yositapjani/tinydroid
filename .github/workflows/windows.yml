@@ -17,21 +17,20 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ inputs.tag }}
     steps:
+      - uses: actions/checkout@v4
       - run: |
           if (!$env:TAG) { $env:TAG = gh release view --json tagName --jq .tagName }
           gh release download $env:TAG -p "tinydroid-$env:TAG.zip"; tar -xf "tinydroid-$env:TAG.zip"
-          $p = Start-Process -PassThru -FilePath "tinydroid-windows\tinydroid-$env:TAG.exe" -ArgumentList '--check'; $null = $p.Handle
-          # a picture of the screen every minute: a window that waits for somebody shows there
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $null = mkdir shots
-          for ($i = 0; $i -lt 17; $i++) {
-            if ($p.WaitForExit(60000)) { break }
-            $r = [System.Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
-            try { [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($r.Left, $r.Top, 0, 0, $b.Size); $b.Save("$pwd\shots\$('{0:d2}' -f ($i + 1)).png") } catch { "no picture: $_" }
-          }
-          if (!$p.HasExited) { $p.Kill(); $p.WaitForExit(); 'It has not come to its end.' }
-          # (0.11.0 still calls its report pemeriksaan.txt)
-          Get-Content tinydroid-windows\storage\check.txt, tinydroid-windows\storage\pemeriksaan.txt -Encoding UTF8 -ErrorAction SilentlyContinue
-          exit $p.ExitCode
+          $null = mkdir shots; cd tinydroid-windows; $f = "$env:WINDIR\Fonts"
+          python -I ..\look.py $f\seguiemj.ttf DFLT 1f44d+1f3fd 1f468+200d+1f469+200d+1f467 31+fe0f+20e3 *> ..\shots\emoji.txt
+          python -I ..\look.py $f\segoeui.ttf arab 644+627 628+64e 633+644+645+647 *> ..\shots\arab.txt
+          python -I ..\look.py $f\segoeui.ttf hebr 5d0+5b8 5e9+5c1 *> ..\shots\hebr.txt
+          Get-ChildItem $f | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200 > ..\shots\fonts.txt
+          $sig = (Get-Content image\system\etc\check\suite.sig).Trim()
+          $q = Start-Process -PassThru -FilePath "$pwd\tinydroid-$env:TAG.exe" -ArgumentList "--sys `"$pwd\image`" --data `"$pwd\d1`" --net --locale en-US --sim id --log 2 --prop debug.sig=$sig `"$pwd\image\system\etc\check\suite.apk`" --script `"suite 400000; cold; jit; mem`"" -RedirectStandardOutput ..\shots\out.txt -RedirectStandardError ..\shots\err.txt; $null = $q.Handle
+          if (!$q.WaitForExit(420000)) { $q.Kill(); 'not at its end' } else { "exit code $($q.ExitCode)" }
+          Start-Sleep 3; Get-Process | Where-Object { $_.Name -like 'tinydroid*' } | Format-Table Id, StartTime, WorkingSet64
+          Get-ChildItem d1 -Recurse -File | Where-Object { $_.Name -match 'log|txt|crash|died' } | ForEach-Object { "== $($_.FullName) $($_.Length)" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots, retention-days: 1, if-no-files-found: ignore }
