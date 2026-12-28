@@ -11,7 +11,7 @@ permissions: { contents: write }
 jobs:
   check:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -21,7 +21,17 @@ jobs:
           if (!$env:TAG) { $env:TAG = gh release view --json tagName --jq .tagName }
           gh release download $env:TAG -p "tinydroid-$env:TAG.zip"; tar -xf "tinydroid-$env:TAG.zip"
           $p = Start-Process -PassThru -FilePath "tinydroid-windows\tinydroid-$env:TAG.exe" -ArgumentList '--check'; $null = $p.Handle
-          if (!$p.WaitForExit(600000)) { $p.Kill(); $p.WaitForExit(); 'It has not come to its end.' }
+          # a picture of the screen every minute: a window that waits for somebody shows there
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $null = mkdir shots
+          for ($i = 0; $i -lt 17; $i++) {
+            if ($p.WaitForExit(60000)) { break }
+            $r = [System.Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object System.Drawing.Bitmap $r.Width, $r.Height
+            try { [System.Drawing.Graphics]::FromImage($b).CopyFromScreen($r.Left, $r.Top, 0, 0, $b.Size); $b.Save("$pwd\shots\$('{0:d2}' -f ($i + 1)).png") } catch { "no picture: $_" }
+          }
+          if (!$p.HasExited) { $p.Kill(); $p.WaitForExit(); 'It has not come to its end.' }
           # (0.11.0 still calls its report pemeriksaan.txt)
           Get-Content tinydroid-windows\storage\check.txt, tinydroid-windows\storage\pemeriksaan.txt -Encoding UTF8 -ErrorAction SilentlyContinue
           exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots, retention-days: 1, if-no-files-found: ignore }
