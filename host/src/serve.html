@@ -14,9 +14,9 @@ box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 2px #000000b3,inset 1px 0 1px 
 /* side keys on the right edge: volume rocker and power/fingerprint */
 #p::before{content:"";position:absolute;right:-3px;top:19%;width:3px;height:118px;border-radius:2px;background:linear-gradient(90deg,#14171c,#6a727e,#14171c)}
 #p::after{content:"";position:absolute;right:-3px;top:calc(19% + 132px);width:3px;height:64px;border-radius:2px;background:linear-gradient(90deg,#14171c,#7d8593,#14171c)}
-canvas{display:block;height:min(calc(100vh - 170px),960px);max-width:calc(100vw - 42px);object-fit:contain;border-radius:19px;touch-action:none;outline:0;background:#000;
+canvas{display:block;width:min(calc(100vw - 42px),calc((100vh - 170px) * 1.11),1280px);aspect-ratio:2184/1968;object-fit:contain;border-radius:19px;touch-action:none;outline:0;background:#000;
 box-shadow:0 0 0 1px #000,0 0 0 3px #05070a}
-canvas.lie{height:auto;width:min(calc(100vw - 42px),calc((100vh - 170px) * var(--a)),1280px)}
+canvas.lie{width:min(calc(100vw - 42px),calc((100vh - 170px) * 1.11),1280px)}
 canvas:fullscreen{width:100vw;height:100vh;max-width:none;border-radius:0;background:#000;box-shadow:none}
 /* crease and punch-hole camera, drawn over the picture, never touched */
 .cam{position:absolute;pointer-events:none;z-index:2}
